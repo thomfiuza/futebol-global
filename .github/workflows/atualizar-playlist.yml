@@ -1,0 +1,36 @@
+name: Atualizar playlist esportiva
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar o repositório
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+
+      - name: Atualizar M3U
+        run: python scripts/atualizar_playlist.py
+
+      - name: Salvar alterações
+        run: |
+          if ! git diff --quiet -- canais-esportivos.m3u; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add canais-esportivos.m3u
+            git commit -m "Atualiza playlist esportiva"
+            git push
+          else
+            echo "A playlist não mudou."
+          fi
